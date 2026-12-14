@@ -35,6 +35,10 @@ tool_timeout_sec = 360
 
 No API key is needed in `config.toml`. The server reads it from its process environment.
 
+## Make image requests trigger automatically
+
+Codex chooses tools based on the current conversation. To make image requests reliably select this tool, copy this repository's `AGENTS.md` instructions to `%USERPROFILE%\.codex\AGENTS.md` for user-wide behavior, or keep `AGENTS.md` in a project folder where you want the behavior. Restart Codex after changing global instructions. Tool use still depends on the MCP server being available and enabled.
+
 ## Example request
 
 Ask Codex to use `generate_image` with a prompt. Optional arguments are `aspect_ratio`, `resolution`, `quality`, `version`, `complexity`, `output_format`, and `background`.
