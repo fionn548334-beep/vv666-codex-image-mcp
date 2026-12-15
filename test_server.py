@@ -24,6 +24,13 @@ class McpServerTests(unittest.TestCase):
         self.assertEqual(requests[0]["result"]["serverInfo"]["name"], "vv666-codex-image")
         self.assertEqual(requests[1]["result"]["tools"][0]["name"], "generate_image")
 
+    def test_default_generation_settings_are_4k_maximum_quality(self):
+        properties = server.TOOL["inputSchema"]["properties"]
+        self.assertEqual(properties["resolution"]["default"], "4K")
+        self.assertEqual(properties["quality"]["default"], "max")
+        self.assertEqual(properties["complexity"]["default"], "high")
+        self.assertEqual(properties["version"]["default"], "flare")
+
     def test_missing_key_fails_before_network(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(server.ApiError, "VV666_API_KEY"):
@@ -45,6 +52,11 @@ class McpServerTests(unittest.TestCase):
         self.assertEqual(result["mime_type"], "image/png")
         self.assertEqual(result["task_id"], 321)
         self.assertEqual(api_call.call_args_list[0].args[0], "/v1/media/generate")
+        submitted_params = api_call.call_args_list[0].args[2]["params"]
+        self.assertEqual(submitted_params["resolution"], "4K")
+        self.assertEqual(submitted_params["quality"], "max")
+        self.assertEqual(submitted_params["complexity"], "high")
+
         self.assertIn("task_id=321", api_call.call_args_list[1].args[0])
 
     def test_tool_call_returns_image_content(self):

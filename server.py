@@ -27,9 +27,9 @@ class ApiError(Exception):
 
 def api_request(path: str, method: str = "GET", body: dict[str, Any] | None = None,
                 timeout: int = 60) -> tuple[dict[str, Any], dict[str, str]]:
-    key = (os.environ.get("VV666_API_KEY") or os.environ.get("WANWANAI_API_KEY") or "").strip()
+    key = (os.environ.get("WANWANAI_API_KEY") or os.environ.get("VV666_API_KEY") or "").strip()
     if not key:
-        raise ApiError("缺少 VV666_API_KEY 环境变量。请在本机设置新密钥后重启 Codex。")
+        raise ApiError("缺少 WANWANAI_API_KEY 或 VV666_API_KEY 环境变量。请在 Codex 进程环境中配置密钥后重启 Codex。")
     data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
     req = urllib.request.Request(
         BASE_URL + path,
@@ -60,9 +60,9 @@ def generate_image(args: dict[str, Any]) -> dict[str, Any]:
     params = {
         "version": args.get("version", "flare"),
         "aspect_ratio": args.get("aspect_ratio", "1:1"),
-        "resolution": args.get("resolution", "1K"),
-        "quality": args.get("quality", "auto"),
-        "complexity": args.get("complexity", "medium"),
+        "resolution": args.get("resolution", "4K"),
+        "quality": args.get("quality", "max"),
+        "complexity": args.get("complexity", "high"),
         "output_format": args.get("output_format", "png"),
         "background": args.get("background", "auto"),
     }
@@ -124,16 +124,16 @@ def generate_image(args: dict[str, Any]) -> dict[str, Any]:
 
 TOOL = {
     "name": "generate_image",
-    "description": "通过 vv666 的 gpt-image-2.6 生成图片。该模型使用异步 media 接口，工具会等待任务完成并返回图片。",
+    "description": "通过 vv666 的 gpt-image-2.6 生成图片。默认使用快速 flare 版、4K、最高画质和高复杂度，按次收费档位和尺寸不改变单价。用户明确要求增强细节或最高品质时使用 sunburst 版。工具会等待任务完成并返回图片。",
     "inputSchema": {
         "type": "object",
         "properties": {
             "prompt": {"type": "string", "description": "图片内容描述"},
             "aspect_ratio": {"type": "string", "enum": ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], "default": "1:1"},
-            "resolution": {"type": "string", "enum": ["auto", "1K", "2K", "4K"], "default": "1K"},
-            "quality": {"type": "string", "enum": ["auto", "low", "medium", "high", "xhigh", "max"], "default": "auto"},
+            "resolution": {"type": "string", "enum": ["auto", "1K", "2K", "4K"], "default": "4K"},
+            "quality": {"type": "string", "enum": ["auto", "low", "medium", "high", "xhigh", "max"], "default": "max"},
             "version": {"type": "string", "enum": ["flare", "sunburst"], "default": "flare"},
-            "complexity": {"type": "string", "enum": ["low", "medium", "high"], "default": "medium"},
+            "complexity": {"type": "string", "enum": ["low", "medium", "high"], "default": "high"},
             "output_format": {"type": "string", "enum": ["png", "jpeg", "webp"], "default": "png"},
             "background": {"type": "string", "enum": ["auto", "opaque", "transparent"], "default": "auto"},
         },

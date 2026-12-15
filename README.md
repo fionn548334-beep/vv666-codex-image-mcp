@@ -43,7 +43,7 @@ Codex chooses tools based on the current conversation. To make image requests re
 
 Ask Codex to use `generate_image` with a prompt. Optional arguments are `aspect_ratio`, `resolution`, `quality`, `version`, `complexity`, `output_format`, and `background`.
 
-Defaults are a square 1K PNG, standard `flare` version, automatic quality, and automatic background. Supported output formats in this iteration are PNG, JPEG, and WebP.
+Defaults are 4K, maximum quality, high complexity, and the fast standard `flare` version. The request defaults to a square PNG with automatic background. The documented and measured per-call price is unchanged across these quality and resolution settings. A square 4K test returned a 2880 × 2880 PNG at the same 0.0231 per-call charge as the earlier 1K test. When a user explicitly asks for richer detail or the highest fidelity, choose the enhanced `sunburst` version. Supported output formats in this iteration are PNG, JPEG, and WebP.
 
 The tool waits up to five minutes. If that limit is reached, it reports the task ID and warns against blindly retrying because the original task may still be running.
 
